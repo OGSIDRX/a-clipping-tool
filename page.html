@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OG SIDEX Clipper — AI Pro Shorts Studio</title>
+<style>
+:root{--bg:#090911;--card:#12121e;--card2:#171728;--line:#26263d;--text:#eeeef8;--dim:#9696b4;--blue:#4f8cff;--purple:#a855f7;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(950px 520px at 8% -8%,#1b1949 0,transparent 60%),radial-gradient(850px 520px at 100% 0,#321454 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:1160px;margin:0 auto;padding:22px 16px 64px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+h1{margin:0;font-size:26px;letter-spacing:.4px}h1 span{background:linear-gradient(90deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{font-size:11px;padding:3px 9px;border-radius:99px;background:#1e1b38;border:1px solid #3c3470;color:#c7b8ff;vertical-align:middle;margin-left:6px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 0 30px #6d4aff12}
+.grid{display:grid;grid-template-columns:1fr 350px;gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>label,.row>.col{flex:1;min-width:135px}
+label{display:block;color:var(--dim);font-size:12.5px;margin-bottom:10px}
+input,select{width:100%;margin-top:4px;background:#0b0b15;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 11px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--purple);border-color:transparent}
+button{border:1px solid var(--line);background:#1b1b2d;color:var(--text);border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){border-color:#4b4b75;background:#222238}
+button.go{background:linear-gradient(90deg,var(--blue),var(--purple));border:0;font-weight:700;padding:11px 20px;box-shadow:0 0 22px #7c5cff55}
+button.sm{font-size:12px;padding:5px 10px;border-radius:7px}
+button:disabled{opacity:.45;cursor:default}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;margin:0 6px 6px 0;font-size:12px;border:1px solid var(--line);background:#10101c}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.warn{color:var(--warn)}.chip.ai{color:#c4b5fd;border-color:#4c3880;background:#1a1530}
+.steps{list-style:none;margin:0 0 12px;padding:0}.steps li{padding:4px 0;color:var(--dim);font-size:13.5px}
+.steps li:before{content:"○";display:inline-block;width:22px}
+.steps li.done{color:var(--ok)}.steps li.done:before{content:"✓"}
+.steps li.now{color:var(--text);font-weight:600}.steps li.now:before{content:"●";color:var(--purple);animation:p 1s infinite alternate}
+.steps li.fail{color:var(--bad)}.steps li.fail:before{content:"✕"}
+@keyframes p{to{opacity:.25}}
+.bar{height:9px;background:#0b0b15;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+.bar.wait i{width:35%;animation:s 1.2s infinite ease-in-out}@keyframes s{from{margin-left:-35%}to{margin-left:100%}}
+.screen{aspect-ratio:9/16;max-height:570px;margin:0 auto;background:#05050a;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim);text-align:center;overflow:hidden;padding:10px}
+.screen img,.screen video{width:100%;height:100%;object-fit:contain;border-radius:8px}
+#err{display:none;border-color:var(--bad)}#err b{color:var(--bad)}
+pre{max-height:220px;overflow:auto;background:#05050a;padding:10px;border-radius:9px;font-size:12px;white-space:pre-wrap;word-break:break-all;color:var(--dim)}
+details summary{cursor:pointer;color:var(--dim);font-size:13px;user-select:none;margin-bottom:8px}
+.ref-box{background:var(--card2);border:1px dashed #3d356b;border-radius:11px;padding:12px;margin:6px 0 12px}
+.ref-note{font-size:12px;color:#b8b0e8;margin-top:6px}
+.brain-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:#0c0c16;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:110px}
+.stat b{display:block;font-size:18px;color:#fff}.stat span{font-size:11.5px;color:var(--dim)}
+.vocab-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vtag{font-size:12px;padding:3px 9px;border-radius:7px;background:#161627;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.vtag button{border:0;background:none;color:var(--bad);padding:0;font-size:12px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.clip{background:#0e0e18;border:1px solid var(--line);border-radius:12px;padding:10px}
+.clip video{width:100%;aspect-ratio:9/16;border-radius:9px;background:#000}
+.clip-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin:6px 0 4px}
+.qbadge{font-weight:700;padding:2px 7px;border-radius:6px;font-size:11px}
+.q-hi{background:#0f2e24;color:var(--ok)}.q-mid{background:#2d240f;color:var(--warn)}.q-low{background:#33131d;color:var(--bad)}
+.clip p{margin:4px 0 8px;font-size:13px;font-weight:600;color:#fff}
+.clip-actions{display:flex;flex-wrap:wrap;gap:6px}
+.clip a,.clip button{font-size:12px;padding:5px 9px;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:7px;background:#1b1b2d;display:inline-block}
+.fb-box{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:none}
+.fb-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.fb-tags button{font-size:11px;padding:3px 7px}
+.fb-tags button.on{border-color:var(--purple);background:#2a1d4d}
+#picker{display:none;position:relative;margin-top:10px;user-select:none;touch-action:none;cursor:crosshair}#picker img{width:100%;display:block;border-radius:9px;pointer-events:none}
+#box{position:absolute;border:3px solid var(--warn);background:#fbbf2422;display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span>OG SIDEX</span> Clipper <span class="badge">PRO 60FPS + AI SELF-LEARNING</span></h1>
+</header>
+<div id="checks"></div>
+<div id="note" class="card" style="display:none;color:var(--warn)"></div>
+<div id="err" class="card"><b>Error:</b> <span id="errText"></span><p id="errHint" style="margin:6px 0 0;color:var(--dim)"></p></div>
+
+<div class="grid">
+<div>
+  <section class="card">
+    <label>Stream / VOD URL
+      <input id="url" placeholder="https://www.youtube.com/live/...">
+    </label>
+
+    <div class="row">
+      <label>Mode
+        <select id="action">
+          <option value="1">Fresh Scan (Find Best Moments)</option>
+          <option value="2">More Clips (Next Best Moments)</option>
+          <option value="3">Custom Timestamps</option>
+        </select>
+      </label>
+      <label class="auto">Number of Clips
+        <input id="batch" type="number" min="1" max="50" value="3">
+      </label>
+      <label>Clip Duration (sec)
+        <input id="clip_dur" type="number" min="10" max="180" value="30">
+      </label>
+    </div>
+
+    <div class="row manual">
+      <label>Timestamps (comma-separated)
+        <input id="times" placeholder="12:30, 1:02:03">
+      </label>
+      <label>Hook Title Card (blank = AI auto)
+        <input id="hook" maxlength="60" placeholder="Auto-generated from speech">
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Caption Language
+        <select id="lang">
+          <option value="hi">Hinglish (Hindi + English)</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label>Captions
+        <select id="captions">
+          <option value="1">Enabled (Animated Pop-In)</option>
+          <option value="">Disabled (Faster)</option>
+        </select>
+      </label>
+      <label>Speech Model
+        <select id="model">
+          <option value="small">small (Best Accuracy)</option>
+          <option value="base">base (Fast)</option>
+          <option value="tiny">tiny (Fastest)</option>
+          <option value="medium">medium (Pro / Slower)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="ref-box">
+      <div class="row">
+        <label style="flex:2;margin-bottom:4px">Editing Style Preset
+          <select id="style_preset"></select>
+        </label>
+        <label style="flex:1;margin-bottom:4px">Smart Dead-Air Jump Cuts
+          <select id="smart_cuts">
+            <option value="1">On (Tight Pacing)</option>
+            <option value="">Off (Keep Raw Timing)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label style="flex:3;margin-bottom:0">Reference Style Video (YouTube URL — Optional)
+          <input id="ref_url" placeholder="Optional: paste a YouTube Short/video URL to copy its editing style (e.g. https://youtube.com/shorts/xWe5pEGJ9Sw)">
+        </label>
+        <button type="button" id="analyzeStyle">Analyze Style</button>
+      </div>
+      <div id="styleNote" class="ref-note">Leave Reference URL empty to use the Pro Viral Short preset (modeled on xWe5pEGJ9Sw), or paste any YouTube video to clone its pacing, layout & color vibe.</div>
+    </div>
+
+    <details>
+      <summary>Advanced Framing, Editing Pack & AI Settings</summary>
+      <div class="row">
+        <label>No-Facecam Layout
+          <select id="layout_mode">
+            <option value="auto">Auto (Cinema Blur — Full HUD Visible)</option>
+            <option value="blur_cinema">Cinema Blur (Never Crop HUD)</option>
+            <option value="full_zoom">Full 9:16 Vertical Zoom</option>
+          </select>
+        </label>
+        <label>Split-Screen Order (when Facecam set)
+          <select id="face_layout">
+            <option value="auto">Auto (Game on Top, Facecam Bottom)</option>
+            <option value="game_top">Game Top / Facecam Bottom</option>
+            <option value="face_top">Facecam Top / Game Bottom</option>
+          </select>
+        </label>
+        <label>Self-Learning Brain
+          <select id="auto_learn">
+            <option value="1">Enabled (Improves Every Clip)</option>
+            <option value="">Paused</option>
+          </select>
+        </label>
+      </div>
+      <label>Editing Pack Folder (Music, SFX, Memes)
+        <input id="pack">
+      </label>
+      <label>Optional Gemini API Key (for AI hook writing & style refinement — works offline without it)
+        <input id="gemini_key" type="password" placeholder="Optional: AIza...">
+      </label>
+      <div class="row">
+        <label style="flex:2">Facecam Box x,y,w,h (leave blank for Auto Cinema Blur)
+          <input id="face" placeholder="Optional: x,y,w,h">
+        </label>
+        <label>Preview Frame Timestamp
+          <input id="at" value="1:00">
+        </label>
+      </div>
+      <button type="button" id="pick">Select Facecam with Mouse</button>
+      <div id="picker"><img id="frame" alt="stream frame"><div id="box"></div></div>
+    </details>
+
+    <p class="row" style="margin-top:14px">
+      <button class="go" id="go">▶ Generate Pro Clips</button>
+      <button id="stop" disabled>■ Stop</button>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Render Progress</h2>
+    <ul class="steps" id="steps"></ul>
+    <div class="bar" id="bar"><i></i></div>
+    <p id="status" style="margin:10px 0 6px">Ready.</p>
+    <details id="logbox"><summary>View Logs</summary><pre id="log"></pre></details>
+  </section>
+
+  <section class="card">
+    <h2>
+      <span>Self-Learning AI Brain</span>
+      <button class="sm" id="resetBrain">Reset Learned Weights</button>
+    </h2>
+    <div class="brain-stats">
+      <div class="stat"><b id="bCount">0</b><span>Clips Analyzed</span></div>
+      <div class="stat"><b id="bScore">—</b><span>Avg Quality Score</span></div>
+      <div class="stat"><b id="bLikes">0 / 0</b><span>Likes / Fixes</span></div>
+    </div>
+    <div id="bTweaks" style="margin-bottom:10px"></div>
+    <div class="row">
+      <label style="flex:2;margin-bottom:0">Teach Custom Hinglish / Channel Words (improves captions)
+        <input id="vocabIn" placeholder="e.g. OGSIDEX, Tim Cheese, or wrong->right (e.g. vlej->village)">
+      </label>
+      <button type="button" id="addVocab">Teach Word</button>
+    </div>
+    <div id="vocabTags" class="vocab-tags"></div>
+  </section>
+</div>
+
+<aside>
+  <section class="card">
+    <h2>Live Preview</h2>
+    <div class="screen" id="screen">Live video preview appears here as soon as editing starts.</div>
+  </section>
+</aside>
+</div>
+
+<section class="card">
+  <h2>
+    <span>Ready Clips</span>
+    <button class="sm" id="open">Open Output Folder</button>
+  </h2>
+  <div class="gallery" id="gallery">No clips generated yet.</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const STEPS=[
+  ["info","Stream Check"],
+  ["style","AI Editing Style"],
+  ["signals","Heatmap & Chat"],
+  ["audio","Audio Extract"],
+  ["motion","Motion Scan"],
+  ["moments","Best Moments"],
+  ["download","Download Segment"],
+  ["captions","Hinglish Captions"],
+  ["edit","Pro 60fps Edit"]
+];
+let wasRunning=false,lastId=null,shown=0,timer=null;
+
+const save=()=>{
+  try{
+    localStorage.setItem("ogc",JSON.stringify(
+      Object.fromEntries(["url","batch","clip_dur","model","captions","at","style_preset","ref_url","smart_cuts","layout_mode","face_layout","auto_learn"].map(k=>[k,$(k).value]))
+    ));
+  }catch(e){}
+};
+
+const post=async(u,b)=>{
+  try{
+    const r=await fetch(u,{method:"POST",headers:{"X-Clipper":"1","Content-Type":"application/json"},body:JSON.stringify(b||{})});
+    return await r.json();
+  }catch(e){
+    return{error:"Local server is offline. Start run_web.bat and keep the terminal open."};
+  }
+};
+
+function showError(t,h){
+  $("err").style.display=t?"block":"none";
+  $("errText").textContent=t||"";
+  $("errHint").textContent=h||"";
+}
+
+function mode(){
+  const m=$("action").value==="3";
+  document.querySelectorAll(".manual").forEach(e=>e.style.display=m?"flex":"none");
+  document.querySelectorAll(".auto").forEach(e=>e.style.display=m?"none":"block");
+}
+$("action").onchange=mode;
+
+function collectOpts(extra){
+  const o=Object.fromEntries(["url","action","batch","clip_dur","times","hook","lang","captions","model","pack","face","at","style_preset","ref_url","gemini_key","layout_mode","face_layout","smart_cuts","auto_learn"].map(k=>[k,$(k).value.trim()]));
+  return Object.assign(o,{captions:!!o.captions,smart_cuts:!!o.smart_cuts,auto_learn:!!o.auto_learn},extra||{});
+}
+
+async function start(extra){
+  save();showError("");
+  const r=await post("/api/start",collectOpts(extra));
+  if(r.error)showError(r.error);else poll();
+}
+
+$("go").onclick=()=>start({mode:"clips"});
+$("pick").onclick=()=>start({mode:"frame"});
+$("stop").onclick=()=>post("/api/stop").then(poll);
+$("open").onclick=()=>post("/api/open");
+
+$("analyzeStyle").onclick=async()=>{
+  const ref=$("ref_url").value.trim();
+  if(!ref){$("styleNote").textContent="Paste a YouTube video or Short URL first to inspect its editing style.";return;}
+  $("analyzeStyle").disabled=true;
+  $("styleNote").textContent="Analyzing reference video pacing, split layout, cuts, and colors...";
+  const r=await post("/api/style/analyze",{ref_url:ref,style_preset:$("style_preset").value,gemini_key:$("gemini_key").value.trim()});
+  $("analyzeStyle").disabled=false;
+  if(r.error){$("styleNote").textContent=r.error;return;}
+  $("styleNote").textContent=`✓ ${r.style.label} — ${r.style.notes}`;
+};
+
+function draw(s){
+  const order=STEPS.map(x=>x[0]),at=order.indexOf(s.stage);
+  $("steps").replaceChildren(...STEPS.filter(x=>s.mode!=="frame"||x[0]==="download").map(([k,n])=>{
+    const li=document.createElement("li"),i=order.indexOf(k);li.textContent=n;
+    if(s.id){
+      if(s.done&&!s.error)li.className=i<=at||s.mode==="clips"?"done":"";
+      else if(i===at)li.className=s.running?"now":(s.error?"fail":"");
+      else if(i<at)li.className="done";
+    }
+    return li;
+  }));
+  const bar=$("bar");
+  bar.classList.toggle("wait",s.running&&s.pct===null);
+  bar.firstChild.style.width=s.running?(s.pct===null?"":s.pct+"%"):(s.done?"100%":"0");
+  $("status").textContent=!s.id?"Ready.":s.running?s.text+(s.pct===null?"…":" "+s.pct+"%"):s.stopped?"Stopped.":s.error?"Failed — check error message above.":s.mode==="frame"?"Frame captured: drag a box over the facecam below.":"Done! "+s.clips.length+" clip(s) ready.";
+  const log=$("log"),bottom=log.scrollTop+log.clientHeight>=log.scrollHeight-20;
+  log.textContent=s.log.join("\n");if(bottom)log.scrollTop=log.scrollHeight;
+  $("go").disabled=$("pick").disabled=s.running;$("stop").disabled=!s.running;
+}
+
+function preview(){
+  const img=new Image();
+  img.onload=()=>$("screen").replaceChildren(img);
+  img.src="/preview.jpg?"+Date.now();
+}
+
+function play(file){
+  const v=document.createElement("video");
+  v.src="/media/"+file;v.controls=true;v.autoplay=true;v.muted=true;v.loop=true;
+  $("screen").replaceChildren(v);
+}
+
+function renderBrain(b){
+  $("bCount").textContent=b.renders_count||0;
+  $("bScore").textContent=b.renders_count?(b.avg_quality+"/100"):"—";
+  const fc=b.feedback_counts||{};
+  $("bLikes").textContent=`${fc.like||0} / ${fc.dislike||0}`;
+  $("bTweaks").replaceChildren(...(b.active_tweaks||[]).map(t=>{
+    const s=document.createElement("span");s.className="chip ai";s.textContent="⚡ "+t;return s;
+  }));
+  const vocab=b.custom_vocab||{};
+  $("vocabTags").replaceChildren(...Object.entries(vocab).map(([k,v])=>{
+    const d=document.createElement("span");d.className="vtag";
+    d.append(k===v?k:`${k} → ${v}`);
+    const x=document.createElement("button");x.textContent="✕";
+    x.onclick=async()=>{const r=await post("/api/brain/vocab",{remove:k});if(!r.error)renderBrain(r.brain);};
+    d.append(x);return d;
+  }));
+}
+
+async function loadBrain(){
+  try{renderBrain(await(await fetch("/api/brain")).json());}catch(e){}
+}
+
+$("addVocab").onclick=async()=>{
+  const raw=$("vocabIn").value.trim();if(!raw)return;
+  const parts=raw.includes("->")?raw.split("->"):[raw,raw];
+  const r=await post("/api/brain/vocab",{word:parts[0].trim(),replacement:(parts[1]||parts[0]).trim()});
+  if(!r.error){$("vocabIn").value="";renderBrain(r.brain);}
+};
+
+$("resetBrain").onclick=async()=>{
+  const r=await post("/api/brain/reset",{});
+  if(!r.error)renderBrain(r.brain);
+};
+
+const ISSUE_TAGS=[
+  ["too_slow","Too Slow"],
+  ["bad_captions","Captions Wrong"],
+  ["bad_framing","Bad Framing"],
+  ["loud_music","Music Loud"],
+  ["bad_sfx","Bad SFX/Meme"]
+];
+
+async function gallery(){
+  const list=await(await fetch("/api/clips")).json();
+  if(!list.length)return;
+  $("gallery").replaceChildren(...list.map(c=>{
+    const d=document.createElement("div");d.className="clip";
+    const v=document.createElement("video");v.controls=true;v.preload="metadata";v.src="/media/"+c.file;
+
+    const meta=document.createElement("div");meta.className="clip-meta";
+    const left=document.createElement("span");
+    left.textContent=(c.time||"")+(c.fps?` • ${c.fps}fps`:"")+(c.jump_cuts?` • ${c.jump_cuts} cuts`:"");
+    meta.append(left);
+    if(c.quality_score!=null){
+      const qb=document.createElement("span");
+      qb.className="qbadge "+(c.quality_score>=85?"q-hi":c.quality_score>=70?"q-mid":"q-low");
+      qb.textContent=c.quality_score+"/100";
+      meta.append(qb);
+    }
+
+    const p=document.createElement("p");p.textContent=c.hook||c.name;
+
+    const acts=document.createElement("div");acts.className="clip-actions";
+    const a=document.createElement("a");a.href="/media/"+c.file+"?dl=1";a.textContent="Download";
+    const b=document.createElement("button");b.textContent="Copy Title";
+    b.onclick=()=>navigator.clipboard.writeText((c.hook||"Insane Stream Moment")+" #Shorts #Gaming #OGSIDEX").then(()=>b.textContent="Copied ✓");
+
+    const like=document.createElement("button");
+    like.textContent=c.feedback&&c.feedback.rating==="like"?"👍 Liked":"👍";
+    like.onclick=async()=>{
+      const r=await post("/api/feedback",{file:c.file,rating:"like",tags:[]});
+      if(!r.error){like.textContent="👍 Liked";renderBrain(r.brain);}
+    };
+
+    const fix=document.createElement("button");
+    fix.textContent=c.feedback&&c.feedback.rating==="dislike"?"👎 Logged":"👎 Fix";
+
+    const fb=document.createElement("div");fb.className="fb-box";
+    const chosen=new Set(c.feedback&&c.feedback.tags||[]);
+    const tagWrap=document.createElement("div");tagWrap.className="fb-tags";
+    ISSUE_TAGS.forEach(([k,lbl])=>{
+      const tb=document.createElement("button");tb.textContent=lbl;
+      if(chosen.has(k))tb.classList.add("on");
+      tb.onclick=()=>{if(chosen.has(k)){chosen.delete(k);tb.classList.remove("on")}else{chosen.add(k);tb.classList.add("on")}};
+      tagWrap.append(tb);
+    });
+    const noteIn=document.createElement("input");noteIn.placeholder="Optional fix note (e.g. vlej->village)";
+    const sub=document.createElement("button");sub.textContent="Train AI";sub.style.marginTop="6px";
+    sub.onclick=async()=>{
+      const r=await post("/api/feedback",{file:c.file,rating:"dislike",tags:[...chosen],note:noteIn.value});
+      if(!r.error){fix.textContent="👎 Trained ✓";fb.style.display="none";renderBrain(r.brain);}
+    };
+    fb.append(tagWrap,noteIn,sub);
+    fix.onclick=()=>{fb.style.display=fb.style.display==="block"?"none":"block";};
+
+    acts.append(a,b,like,fix);
+    d.append(v,meta,p,acts,fb);
+    return d;
+  }));
+}
+
+async function poll(){
+  clearTimeout(timer);
+  let s;
+  try{s=await(await fetch("/api/state")).json();}
+  catch(e){showError("Server is offline. Keep the run_web.bat window open.");timer=setTimeout(poll,3000);return;}
+  if(s.id!==lastId){lastId=s.id;shown=0;if(s.id&&s.mode==="clips")$("screen").textContent="Live video preview appears here as soon as editing starts.";}
+  draw(s);
+  $("note").style.display=s.note?"block":"none";$("note").textContent=s.note;
+  if(s.error){showError(s.error,s.hint);$("logbox").open=true;}
+  if(s.running&&s.stage==="edit")preview();
+  if(s.clips.length>shown){shown=s.clips.length;gallery();loadBrain();if(!s.running||s.stage!=="edit")play(s.clips[s.clips.length-1]);}
+  if(!s.running&&wasRunning){
+    gallery();loadBrain();
+    if(s.clips.length)play(s.clips[s.clips.length-1]);
+    if(s.mode==="frame"&&!s.error&&!s.stopped){$("frame").src="/frame.jpg?"+Date.now();$("picker").style.display="block";$("box").style.display="none";}
+  }
+  wasRunning=s.running;
+  timer=setTimeout(poll,s.running?600:3000);
+}
+
+let from=null;
+const pt=e=>{const r=$("picker").getBoundingClientRect();return[Math.min(Math.max(e.clientX-r.left,0),r.width),Math.min(Math.max(e.clientY-r.top,0),r.height),r];};
+$("picker").onpointerdown=e=>{from=pt(e);$("picker").setPointerCapture(e.pointerId);};
+$("picker").onpointermove=e=>{if(!from)return;const[x,y]=pt(e),b=$("box").style;b.display="block";b.left=Math.min(x,from[0])+"px";b.top=Math.min(y,from[1])+"px";b.width=Math.abs(x-from[0])+"px";b.height=Math.abs(y-from[1])+"px";};
+$("picker").onpointerup=e=>{
+  if(!from)return;
+  const[x,y,r]=pt(e),k=$("frame").naturalWidth/r.width;
+  const w=Math.abs(x-from[0]),h=Math.abs(y-from[1]);
+  if(w>10&&h>10)$("face").value=[Math.min(x,from[0]),Math.min(y,from[1]),w,h].map(n=>Math.round(n*k)).join(",");
+  from=null;
+};
+
+(async()=>{
+  const c=await(await fetch("/api/check")).json();
+  $("checks").replaceChildren(...c.checks.map(x=>{
+    const s=document.createElement("span");
+    s.className="chip "+(x.ok?"ok":x.needed?"bad":"warn");
+    s.textContent=(x.ok?"✓ ":"✕ ")+x.name+(x.ok?"":" → "+x.fix);
+    return s;
+  }));
+  $("style_preset").replaceChildren(...(c.presets||[]).map(p=>{
+    const opt=document.createElement("option");opt.value=p.id;opt.textContent=p.label;return opt;
+  }));
+  try{const m=JSON.parse(localStorage.getItem("ogc")||"{}");for(const k in m)if($(k))$(k).value=m[k];}catch(e){}
+  if(c.config){
+    if(c.config.pack)$("pack").value=c.config.pack;
+    if(c.config.face!==undefined)$("face").value=c.config.face;
+    if(c.config.lang)$("lang").value=c.config.lang;
+    if(c.config.style_preset)$("style_preset").value=c.config.style_preset;
+    if(c.config.ref_url)$("ref_url").value=c.config.ref_url;
+    if(c.config.gemini_key)$("gemini_key").value=c.config.gemini_key;
+    if(c.config.layout_mode)$("layout_mode").value=c.config.layout_mode;
+    if(c.config.face_layout)$("face_layout").value=c.config.face_layout;
+  }
+  mode();gallery();loadBrain();poll();
+})();
+</script>
+</body>
+</html>
